@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "branch=$(git branch --show-current 2>/dev/null); cmd=$(jq -r '.tool_input.command // empty'); if echo \"$cmd\" | grep -qE 'git (commit|push)' && { [ \"$branch\" = \"main\" ] || [ \"$branch\" = \"dev\" ]; }; then printf '{\"decision\":\"block\",\"reason\":\"BLOCKED: on branch %s — never commit or push to main/dev. Create a feature branch first.\"}' \"$branch\"; exit 2; fi",
+            "timeout": 10,
+            "statusMessage": "Checking branch safety..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"systemMessage\": \"Reminder: Did you test/build before committing? Rule #6 — verify before you commit.\"}'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
